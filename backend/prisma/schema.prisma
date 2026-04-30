@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Bond {
+  id           Int       @id @default(autoincrement())
+  bondId       BigInt    @unique
+  issuer       String
+  faceValue    BigInt
+  couponRate   Int
+  maturityDate DateTime
+  supply       BigInt
+  remaining    BigInt
+  tokenAddress String
+  redeemed     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  holdings     Holding[]
+  coupons      Coupon[]
+}
+
+model Holding {
+  id       Int    @id @default(autoincrement())
+  bond     Bond   @relation(fields: [bondId], references: [id])
+  bondId   Int
+  holder   String
+  amount   BigInt
+  @@unique([bondId, holder])
+}
+
+model Coupon {
+  id        Int      @id @default(autoincrement())
+  bond      Bond     @relation(fields: [bondId], references: [id])
+  bondId    Int
+  paidAt    DateTime @default(now())
+  txHash    String
+}

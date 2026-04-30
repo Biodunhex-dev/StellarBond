@@ -1,0 +1,13 @@
+{
+  "name": "stellarbond",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run start:dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "test:contract": "cd contract && cargo test",
+    "test:backend": "cd backend && npm test",
+    "deploy:contract": "bash scripts/deploy.sh",
+    "migrate": "bash scripts/migrate.sh",
+    "docker:up": "docker compose up --build"
+  }
+}

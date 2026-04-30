@@ -1,0 +1,36 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stellar
+      POSTGRES_PASSWORD: stellar
+      POSTGRES_DB: stellarbond
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    depends_on: [postgres]
+    environment:
+      DATABASE_URL: postgresql://stellar:stellar@postgres:5432/stellarbond
+      HORIZON_URL: https://horizon-testnet.stellar.org
+      CONTRACT_ID: ${CONTRACT_ID}
+      PORT: 3001
+    ports:
+      - '3001:3001'
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api
+      NEXT_PUBLIC_CONTRACT_ID: ${CONTRACT_ID}
+      NEXT_PUBLIC_NETWORK: testnet
+    ports:
+      - '3000:3000'
+
+volumes:
+  pgdata:
